@@ -119,15 +119,26 @@ html[data-journey] .scroll-hint {
     display: block;
     width: 100%;
     height: auto;
-    max-height: calc(100vh - 12rem);
+    max-height: calc(100vh - 11rem);
     border-radius: 14px;
 }
 
 .hud-map text {
-    font: 600 9.5px var(--font-text);
+    font: 600 12.5px var(--font-text);
     paint-order: stroke;
     stroke-width: 3px;
     stroke-linejoin: round;
+}
+
+.hud-stop:is(:hover, :focus-visible, [aria-current]) text {
+    fill: var(--accent-bright);
+}
+
+.hud-hint {
+    padding: 0.5rem 0.3rem 0;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--text-2);
 }
 
 .hud-stop {
@@ -188,6 +199,11 @@ html[data-journey] .scroll-hint {
 
 /* Leave the map its own column so it never sits on the content */
 @media (min-width: 1000px) {
+    /* The map is the menu here */
+    #navbar {
+        display: none;
+    }
+
     html[data-journey] .main-wrapper {
         max-width: min(var(--max-w), 100vw - var(--hud-w) - 2.5rem);
         margin-left: max(0px, (100vw - var(--max-w) - var(--hud-w) - 2.5rem) / 2);
@@ -214,7 +230,8 @@ html[data-journey] .scroll-hint {
         border-width: 1px 0 0;
     }
 
-    .hud-map {
+    .hud-map,
+    .hud-hint {
         display: none;
     }
 

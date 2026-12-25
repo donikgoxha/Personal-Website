@@ -424,13 +424,16 @@
 
     const hud = document.createElement('aside');
     hud.className = 'hud';
-    hud.setAttribute('aria-label', 'Journey map');
+    hud.setAttribute('role', 'navigation');
+    hud.setAttribute('aria-label', 'Section map');
     hud.innerHTML = '<svg class="hud-map" viewBox="0 0 190 322"></svg>' +
+        '<p class="hud-hint">Pick a stop to jump there</p>' +
         '<div class="hud-track" aria-hidden="true">' +
         SECTIONS.map((s, i) => '<i style="left:' + i / LAST * 100 + '%"></i>').join('') + '<b></b></div>' +
         '<div class="hud-info"><div><div class="hud-place"></div><div class="hud-section"></div></div>' +
         '<div class="hud-gauge"><b></b><span></span></div></div>';
-    document.body.append(hud);
+    /* Ahead of the content, so the keyboard reaches it first */
+    document.getElementById('navbar').after(hud);
 
     const svg = hud.querySelector('svg');
     const place = hud.querySelector('.hud-place');
@@ -467,17 +470,17 @@
             '<path class="done" d="' + d + '" fill="none" stroke="' + m.done + '" stroke-width="4" stroke-linecap="round"/>' +
             stops.map((p, i) => {
                 const l = m.labels[i];
-                return '<a class="hud-stop" href="#' + SECTIONS[i] + '" aria-label="' + scene.places[i] + ', ' + SECTION_NAMES[i] + '">' +
+                return '<a class="hud-stop" href="#' + SECTIONS[i] + '" aria-label="' + SECTION_NAMES[i] + '">' +
                     '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="12" fill="transparent"/>' +
                     '<circle class="pin" cx="' + p[0] + '" cy="' + p[1] + '" r="4.5" fill="#fff" stroke="' + m.edge + '" stroke-width="2"/>' +
                     '<text x="' + (p[0] + l[0]) + '" y="' + (p[1] + l[1]) + '" text-anchor="' + l[2] + '" fill="' + m.ink + '" stroke="' + m.halo + '">' +
-                    scene.places[i] + '</text></a>';
+                    SECTION_NAMES[i] + '</text></a>';
             }).join('') + '<g class="marker" pointer-events="none">' + m.marker + '</g>';
 
         const done = svg.querySelector('.done');
         const total = done.getTotalLength();
         done.style.strokeDasharray = total + ' ' + total;
-        route = {done: done, total: total, lengths: legEnd, marker: svg.querySelector('.marker'), pins: Array.from(svg.querySelectorAll('.pin')), color: m.done};
+        route = {done: done, total: total, lengths: legEnd, marker: svg.querySelector('.marker'), stops: Array.from(svg.querySelectorAll('.hud-stop')), pins: Array.from(svg.querySelectorAll('.pin')), color: m.done};
     }
 
     function goTo(i) {
@@ -514,8 +517,12 @@
         const stop = Math.round(zoneAt(st.pos));
         if (stop === shownStop) return;
         shownStop = stop;
-        place.textContent = scene.places[stop];
-        section.textContent = SECTION_NAMES[stop] + ', ' + (stop + 1) + ' of ' + (LAST + 1);
+        place.textContent = SECTION_NAMES[stop];
+        section.textContent = scene.places[stop] + ', ' + (stop + 1) + ' of ' + (LAST + 1);
+        route.stops.forEach((a, k) => {
+            if (k === stop) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+        });
         route.pins.forEach((pin, k) => pin.setAttribute('fill', k <= stop ? route.color : '#fff'));
         trackDots.forEach((dot, k) => dot.classList.toggle('seen', k <= stop));
     }
