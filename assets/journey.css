@@ -1,0 +1,293 @@
+/* Scroll journey: scene canvas, corner map and the overrides that keep the
+   page readable on top of a landscape. */
+
+html[data-journey] {
+    --accent: #f2b63d;
+    --accent-bright: #ffcf6b;
+    --accent-soft: rgba(242, 182, 61, 0.16);
+    --accent-line: rgba(242, 182, 61, 0.36);
+    --on-accent: #1d1503;
+    --text-2: rgba(245, 245, 247, 0.84);
+    --text-3: rgba(245, 245, 247, 0.7);
+    --panel: rgba(11, 15, 20, 0.8);
+    --panel-hover: rgba(17, 22, 29, 0.88);
+    --hud-w: 212px;
+}
+
+html[data-journey] body {
+    background: #10161c;
+}
+
+html[data-journey] .bg-mesh,
+html[data-journey] .bg-grain,
+html[data-journey] .scroll-progress {
+    display: none;
+}
+
+/* ===== SCENE ===== */
+.journey-scene,
+.journey-dim {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.journey-scene {
+    z-index: -3;
+}
+
+/* Darkens while a section is being read, clears on the open stretches */
+.journey-dim {
+    z-index: -2;
+    background: #070b10;
+    opacity: 0;
+}
+
+/* ===== PAGE OVERRIDES ===== */
+html[data-journey] .section-divider {
+    height: 85vh;
+    background: none;
+}
+
+html[data-journey] .hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 -50vw;
+    width: calc(50vw + 46rem);
+    background: linear-gradient(90deg, rgba(7, 11, 16, 0.78) 72%, transparent);
+    pointer-events: none;
+}
+
+html[data-journey] .gradient-text {
+    background: none;
+    -webkit-text-fill-color: var(--accent-bright);
+}
+
+html[data-journey] .btn-primary,
+html[data-journey] .filter-pill.active,
+html[data-journey] .filter-pill.active .count {
+    color: var(--on-accent);
+}
+
+html[data-journey] .btn-primary,
+html[data-journey] .filter-ind {
+    box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+html[data-journey] .btn-secondary,
+html[data-journey] .hero-badge,
+html[data-journey] .filter-pill:not(.active) {
+    background: var(--panel);
+}
+
+html[data-journey] :is(.bento-card, .project-card, .skill-group, .timeline-item, .contact-card, .social-link) {
+    background: var(--panel);
+}
+
+html[data-journey] :is(.bento-card, .project-card, .skill-group, .timeline-item, .contact-card, .social-link):hover {
+    background: var(--panel-hover);
+}
+
+html[data-journey] :is(.section-label, .section-title, .section-desc) {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+html[data-journey] .scroll-hint {
+    display: none;
+}
+
+/* ===== CORNER MAP ===== */
+.hud {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 900;
+    width: var(--hud-w);
+    padding: 0.6rem;
+    border-radius: var(--radius-lg);
+    background: rgba(11, 15, 20, 0.88);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-lg);
+    /* Arrives after the introduction has finished appearing */
+    animation: rise var(--dur-slow) var(--ease-out) 0.65s backwards;
+}
+
+.hud-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 12rem);
+    border-radius: 14px;
+}
+
+.hud-map text {
+    font: 600 9.5px var(--font-text);
+    paint-order: stroke;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+.hud-stop {
+    cursor: pointer;
+}
+
+.hud-stop:focus-visible {
+    outline: none;
+}
+
+.hud-stop:focus-visible .pin,
+.hud-stop:hover .pin {
+    stroke-width: 4;
+}
+
+.hud-info {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.3rem 0.55rem;
+}
+
+.hud-place {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+
+.hud-section {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--text-2);
+}
+
+.hud-gauge {
+    text-align: right;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--text-2);
+    white-space: nowrap;
+}
+
+.hud-gauge b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-bright);
+}
+
+.hud-track {
+    display: none;
+}
+
+/* Leave the map its own column so it never sits on the content */
+@media (min-width: 1000px) {
+    html[data-journey] .main-wrapper {
+        max-width: min(var(--max-w), 100vw - var(--hud-w) - 2.5rem);
+        margin-left: max(0px, (100vw - var(--max-w) - var(--hud-w) - 2.5rem) / 2);
+    }
+}
+
+/* Small screens: the map folds into a route strip along the bottom edge */
+@media (max-width: 999px) {
+    html[data-journey] .hero::before {
+        inset: 0 calc(-1 * var(--gutter));
+        width: auto;
+        background: rgba(7, 11, 16, 0.58);
+        -webkit-mask-image: linear-gradient(#000 80%, transparent);
+        mask-image: linear-gradient(#000 80%, transparent);
+    }
+
+    .hud {
+        right: 0;
+        left: 0;
+        bottom: 0;
+        width: auto;
+        padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom));
+        border-radius: 0;
+        border-width: 1px 0 0;
+    }
+
+    .hud-map {
+        display: none;
+    }
+
+    .hud-info {
+        padding: 0;
+        align-items: center;
+    }
+
+    .hud-track {
+        display: block;
+        position: relative;
+        height: 14px;
+        margin: 0 6px 0.35rem;
+    }
+
+    .hud-track::before {
+        content: '';
+        position: absolute;
+        inset: 6px 0 auto;
+        height: 2px;
+        background: repeating-linear-gradient(90deg, var(--text-3) 0 8px, transparent 8px 14px);
+    }
+
+    .hud-track i {
+        position: absolute;
+        top: 3px;
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        border-radius: 50%;
+        background: #0b0f14;
+        border: 2px solid var(--text-2);
+    }
+
+    .hud-track i.seen {
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+
+    .hud-track b {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        margin-left: -7px;
+        border-radius: 50%;
+        background: #d8432f;
+        border: 2px solid #fff;
+    }
+
+    html[data-journey] .section-divider {
+        height: 65vh;
+    }
+
+    html[data-journey] footer {
+        padding-bottom: 8rem;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    html[data-journey] {
+        --panel: #0b0f14;
+        --panel-hover: #11161d;
+    }
+}
+
+@media print {
+    .journey-scene, .journey-dim, .hud {
+        display: none;
+    }
+
+    html[data-journey] .section-divider {
+        height: 1px;
+    }
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-journey>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -263,7 +263,7 @@
             z-index: 1000;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-end;
             gap: 1rem;
             padding: 0.9rem var(--gutter);
             background: transparent;
@@ -290,21 +290,6 @@
             height: 2.5rem;
             pointer-events: none;
             background: linear-gradient(to bottom, rgba(6, 6, 9, 0.5), transparent);
-        }
-
-        .nav-logo {
-            font-family: var(--font-display);
-            font-size: 1.05rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            text-decoration: none;
-            padding: 0.35rem 0.6rem;
-            margin-left: -0.6rem;
-            border-radius: var(--radius-sm);
-            background: linear-gradient(120deg, var(--accent-bright), var(--status));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
         }
 
         .nav-links {
@@ -392,15 +377,6 @@
         }
 
         /* ===== PAGE SHELL ===== */
-        .page-loader {
-            opacity: 0;
-            transition: opacity var(--dur-slow) var(--ease-out);
-        }
-
-        .page-loader.loaded {
-            opacity: 1;
-        }
-
         .main-wrapper {
             max-width: var(--max-w);
             margin: 0 auto;
@@ -634,27 +610,20 @@
             background: linear-gradient(90deg, transparent, var(--hairline) 18%, var(--hairline) 82%, transparent);
         }
 
-        /* ===== REVEAL ===== */
-        .reveal,
-        .reveal-stagger > * {
+        /* ===== REVEAL =====
+           An animation, not a transition: cards set their own transition for
+           hover, which would replace this one and make them pop in. */
+        :is(.reveal, .reveal-stagger > *):not(.visible) {
             opacity: 0;
-            transform: translate3d(0, 14px, 0);
-            transition: opacity var(--dur-slow) var(--ease-out),
-                        transform var(--dur-slow) var(--ease-out);
         }
 
-        .reveal.visible,
-        .reveal-stagger.visible > * {
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
+        :is(.reveal, .reveal-stagger > *).visible {
+            animation: rise var(--dur-slow) var(--ease-out) backwards;
         }
 
-        .reveal-stagger.visible > *:nth-child(1) { transition-delay: 0s; }
-        .reveal-stagger.visible > *:nth-child(2) { transition-delay: 0.06s; }
-        .reveal-stagger.visible > *:nth-child(3) { transition-delay: 0.12s; }
-        .reveal-stagger.visible > *:nth-child(4) { transition-delay: 0.18s; }
-        .reveal-stagger.visible > *:nth-child(5) { transition-delay: 0.24s; }
-        .reveal-stagger.visible > *:nth-child(n+6) { transition-delay: 0.28s; }
+        @keyframes rise {
+            from { opacity: 0; transform: translate3d(0, 14px, 0); }
+        }
 
         /* ===== SURFACE — shared card recipe ===== */
         .bento-card,
@@ -1328,12 +1297,6 @@
                 transition-duration: 0.01ms !important;
             }
 
-            .reveal,
-            .reveal-stagger > * {
-                transform: none;
-                transition: opacity 200ms linear;
-            }
-
             .mouse::after {
                 animation: none;
             }
@@ -1374,8 +1337,13 @@
             .bg-mesh, .bg-grain, nav, .scroll-progress, .scroll-hint {
                 display: none;
             }
+
+            :is(.reveal, .reveal-stagger > *):not(.visible) {
+                opacity: 1;
+            }
         }
     </style>
+    <link rel="stylesheet" href="assets/journey.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -1387,7 +1355,6 @@
 
 <!-- Navigation -->
 <nav id="navbar">
-    <a href="#hero" class="nav-logo">DG</a>
     <ul class="nav-links" id="navLinks">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
@@ -1405,11 +1372,11 @@
 </nav>
 
 <!-- Main content -->
-<div class="page-loader" id="pageLoader">
+<div>
     <div class="main-wrapper" id="main">
 
         <!-- Hero Section -->
-        <section class="hero" id="hero">
+        <section class="hero reveal-stagger" id="hero">
             <div class="hero-badge">
                 <span class="dot"></span>
                 Available for freelance & internships
@@ -1469,7 +1436,7 @@
 
         <!-- About Section -->
         <section class="section" id="about">
-            <div class="reveal">
+            <div class="reveal-stagger">
                 <p class="section-label">About</p>
                 <h2 class="section-title">A snapshot of who I am</h2>
                 <p class="section-desc">
@@ -1513,7 +1480,7 @@
 
         <!-- Projects Section -->
         <section class="section" id="projects">
-            <div class="reveal">
+            <div class="reveal-stagger">
                 <p class="section-label">Projects</p>
                 <h2 class="section-title">Things I've built</h2>
                 <p class="section-desc">
@@ -1845,7 +1812,7 @@
 
         <!-- Skills Section -->
         <section class="section" id="skills">
-            <div class="reveal">
+            <div class="reveal-stagger">
                 <p class="section-label">Skills</p>
                 <h2 class="section-title">What I work with</h2>
                 <p class="section-desc">
@@ -1968,7 +1935,7 @@
 
         <!-- Experience Section -->
         <section class="section" id="experience">
-            <div class="reveal">
+            <div class="reveal-stagger">
                 <p class="section-label">Experience</p>
                 <h2 class="section-title">Where I've worked</h2>
                 <p class="section-desc">
@@ -1977,7 +1944,7 @@
                 </p>
             </div>
 
-            <div class="timeline reveal">
+            <div class="timeline reveal-stagger">
                 <div class="timeline-item">
                     <p class="timeline-date">2025 — Present</p>
                     <h3 class="timeline-title">Freelance Web Developer</h3>
@@ -2041,7 +2008,7 @@
 
         <!-- Education Section -->
         <section class="section" id="education">
-            <div class="reveal">
+            <div class="reveal-stagger">
                 <p class="section-label">Education</p>
                 <h2 class="section-title">Academic journey</h2>
                 <p class="section-desc">
@@ -2050,7 +2017,7 @@
                 </p>
             </div>
 
-            <div class="timeline reveal">
+            <div class="timeline reveal-stagger">
                 <div class="timeline-item">
                     <p class="timeline-date">2023 — Present</p>
                     <h3 class="timeline-title">B.Sc. Computer Engineering</h3>
@@ -2108,7 +2075,7 @@
 
         <!-- Contact Section -->
         <section class="section" id="contact">
-            <div class="reveal">
+            <div class="reveal-stagger">
                 <p class="section-label">Contact</p>
                 <h2 class="section-title">Let's connect</h2>
                 <p class="section-desc">
@@ -2131,7 +2098,7 @@
                 </a>
             </div>
 
-            <div class="reveal">
+            <div class="reveal-stagger">
                 <h3 style="font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; letter-spacing: -0.3px;">
                     Find me online</h3>
                 <div class="social-grid reveal-stagger">
@@ -2306,7 +2273,7 @@
         el.addEventListener('pointerleave', release);
     }
 
-    document.querySelectorAll('.btn, .plink, .social-link, .contact-card, .nav-logo')
+    document.querySelectorAll('.btn, .plink, .social-link, .contact-card')
         .forEach(function (el) {
             addPress(el);
         });
@@ -2593,16 +2560,45 @@
 
     onScrollFrame();
 
-    /* ===== REVEAL ON SCROLL ===== */
+    /* ===== REVEAL ON SCROLL =====
+       One queue for the whole page, so things always appear top to bottom:
+       label, title, text, then cards one after another. */
+    const REVEAL_GAP = 80;
+    const revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal, .reveal-stagger > *'));
+    const revealQueue = [];
+    let revealTimer = null;
+
+    function revealNext() {
+        const el = revealQueue.shift();
+        if (!el) {
+            revealTimer = null;
+            return;
+        }
+        el.classList.add('visible');
+        revealTimer = setTimeout(revealNext, REVEAL_GAP);
+    }
+
     const revealObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
             if (!entry.isIntersecting) return;
-            entry.target.classList.add('visible');
             revealObserver.unobserve(entry.target);
+            revealQueue.push(entry.target);
         });
+
+        /* Already scrolled past: show at once so it cannot hold up the queue */
+        for (let i = revealQueue.length - 1; i >= 0; i--) {
+            if (revealQueue[i].getBoundingClientRect().bottom < 0) {
+                revealQueue.splice(i, 1)[0].classList.add('visible');
+            }
+        }
+
+        revealQueue.sort(function (a, b) {
+            return revealItems.indexOf(a) - revealItems.indexOf(b);
+        });
+        if (revealTimer === null && revealQueue.length) revealNext();
     }, {threshold: 0.05, rootMargin: '0px 0px -48px 0px'});
 
-    document.querySelectorAll('.reveal, .reveal-stagger').forEach(function (el) {
+    revealItems.forEach(function (el) {
         revealObserver.observe(el);
     });
 
@@ -2694,12 +2690,12 @@
 
     /* ===== PAGE LOAD ===== */
     window.addEventListener('load', function () {
-        document.getElementById('pageLoader').classList.add('loaded');
         requestAnimationFrame(function () {
             syncFilterIndicator(true);
             syncNavIndicator(true);
         });
     });
     </script>
+<script src="assets/journey.js"></script>
 </body>
 </html>
